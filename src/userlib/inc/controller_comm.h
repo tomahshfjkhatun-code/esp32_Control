@@ -7,15 +7,6 @@
 extern "C" {
 #endif
 
-/**
- * @brief 设备数量定义
- * @note  定义了各类控制设备的数量，用于数组大小分配
- */
-#define PUSHROD_NUM      0x02 // 设备推杆总数量(暂无使用)
-#define SWITCHE_NUM      0x0A // 设备开关总数量
-#define ENC_KNOB_NUM     0x04 // 设备编码旋钮总数量
-#define POT_KNOB_NUM     0x01 // 设备电位器旋钮总数量
-#define PUSH_RUDDER_NUM  0x02 // 推舵总数量(暂无使用)
 #define ROCKER_NUM       0x02 // 摇杆总数量
  
 /**
@@ -39,12 +30,6 @@ typedef struct
 typedef struct {
     
     Rocker rocker[ROCKER_NUM]; // 霍尔摇杆
-    /**
-     * @brief 开关状态数据
-     * @note  0-5：两档开关1、6：三档旋钮开关、7：三档拨键开关
-     *        通常为离散值，表示不同开关位置
-     */
-    float on_off[SWITCHE_NUM]; // 开关状态
 
     /**
      * @brief 电池信息

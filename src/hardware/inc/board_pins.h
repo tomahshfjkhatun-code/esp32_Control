@@ -5,11 +5,7 @@
 #define LORA_UART_PORT          (1)
 #define PIN_LORA_TX             (17)      // ESP32 TX -> LoRa RXD
 #define PIN_LORA_RX             (18)      // ESP32 RX <- LoRa TXD
-/** @defgroup LoraCe LoRa 唤醒控制
- * @{
- */
-#define PIN_LORA_CE             (36)      // 下降沿唤醒，低电平保持工作
-/** @} */
+
 #define LORA_DEFAULT_BAUD       (115200U)
 #define LORA_FACTORY_BAUD       (9600U)
 
@@ -20,7 +16,6 @@
 #define PIN_ADC_BAT             (4)       // 闲置左摇杆 Y+；电池须经分压，勿直连
 
 // JP4 数字 IO，经 TXB0106PWR 电平转换。
-#define PIN_SW_TX_ENABLE        (6)       // 单 IO 两档使能开关，上拉输入
 #define PIN_LED_TX_STATE        (7)       // 发送状态双色灯
 #define PIN_LED_HB_STATE        (8)       // 通信状态双色灯
 #define PIN_LED_BAT_STATE       (9)       // 电量报警双色灯

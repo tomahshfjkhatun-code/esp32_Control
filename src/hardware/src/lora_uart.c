@@ -29,13 +29,13 @@ int Uart1_Init(uint32_t Buad){
     if(uart1_inited == 1){
         return UART_OK;
     }
-    // 先预置低电平再开启输出，使 CE 保持在工作电平。
-    if(gpio_reset_pin(PIN_LORA_CE) != ESP_OK ||
-       gpio_set_level(PIN_LORA_CE, 0) != ESP_OK ||
-       gpio_set_direction(PIN_LORA_CE, GPIO_MODE_OUTPUT) != ESP_OK){
-        return UART_ERROR;
-    }
-    vTaskDelay(pdMS_TO_TICKS(10U) + 1U);
+    // // 先预置低电平再开启输出，使 CE 保持在工作电平。
+    // if(gpio_reset_pin(PIN_LORA_CE) != ESP_OK ||
+    //    gpio_set_level(PIN_LORA_CE, 0) != ESP_OK ||
+    //    gpio_set_direction(PIN_LORA_CE, GPIO_MODE_OUTPUT) != ESP_OK){
+    // //     return UART_ERROR;
+    // }
+    // vTaskDelay(pdMS_TO_TICKS(10U) + 1U);
 
     uart_config_t uart_config ={
         .baud_rate = Buad,

@@ -15,6 +15,8 @@ typedef struct {
 
 void Uart_Protocol_Thread_Entry(void *param);
 void Uart_Protocol_Get_Stats(UartProtocolTaskStats *out);
+void Uart_Protocol_Set_TxEnabled(bool enabled);
+bool Uart_Protocol_Is_TxEnabled(void);
 #ifdef __cplusplus
 }
 #endif

@@ -5,6 +5,7 @@
 #include "../../userlib/inc/lora_link_common.h"
 #include "../../userlib/inc/uart_protocol.h"
 #include "../../userlib/inc/uart_link_protocol.h"
+#include "../../tasks/inc/uart_protocol_task.h"
 #include <inttypes.h>
 #include <stdbool.h>
 #include <stdint.h>
@@ -211,10 +212,8 @@ static int cmd_lora_proto(int argc, char **argv)
 {
     (void)argv;
     if (!App_Is_Startup_Finished()) { puts("LoRa startup in progress"); return 1; }
-    if (argc != 1 || Lora_Link_Lock(500) != LORA_LINK_OK) return 1;
-    bool active = get_controller_data()->on_off[4] != 0;
-    Lora_Link_Unlock();
-    if (active) { puts("Run 'rc off' before lora_proto"); return 1; }
+    if (argc != 1) return 1;
+    if (Uart_Protocol_Is_TxEnabled()) { puts("Run 'rc off' before lora_proto"); return 1; }
     bool hb_started;
     App_Get_Task_State(NULL, &hb_started);
     if (hb_started && !Heartbeat_Monitor_Set_Paused(true)) { puts("Monitor busy"); return 1; }

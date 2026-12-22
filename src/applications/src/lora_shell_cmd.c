@@ -7,6 +7,7 @@
 #include "../../hardware/inc/lora_uart.h"
 #include "../../tasks/inc/uart_protocol_task.h"
 #include "../../userlib/inc/lora_at.h"
+#include "../../tasks/inc/adc_task.h"
 #include <stdlib.h>
 #include <inttypes.h>
 #include <stdbool.h>
@@ -27,7 +28,7 @@ static int cmd_lora(int argc, char **argv)
     if (argc != 1 && !boot) { puts("Usage: lora [boot]"); return 1; }
     if (!command_ready() || Lora_Link_Lock(500) != LORA_LINK_OK) return 1;
     // AT mode interrupts transparent transmission. Never switch modes while driving.
-    if (get_controller_data()->on_off[4] != 0 || Lora_Link_HasPendingSeq()) {
+    if (Uart_Protocol_Is_TxEnabled() || Lora_Link_HasPendingSeq()) {
         Lora_Link_Unlock();
         puts("Run 'rc off' and wait for the ACK window to close first");
         return 1;
@@ -114,8 +115,9 @@ static int cmd_rc(int argc, char **argv)
         return 1;
     }
     volatile ControllerData *ctrl = set_controller_data();
-    if (on || off) ctrl->on_off[4] = on ? 10000.0f : 0.0f;
+    if (on || off) Uart_Protocol_Set_TxEnabled(on);
     if (set) {
+        Adc_Task_Set_Override(true);
         ctrl->rocker[1].y_axis = axes[0];
         ctrl->rocker[1].x_axis = axes[1];
         ctrl->rocker[0].x_axis = axes[2];
@@ -124,7 +126,7 @@ static int cmd_rc(int argc, char **argv)
         axes[1] = (int16_t)ctrl->rocker[1].x_axis;
         axes[2] = (int16_t)ctrl->rocker[0].x_axis;
     }
-    bool enabled = ctrl->on_off[4] != 0;
+    bool enabled = Uart_Protocol_Is_TxEnabled();
     Lora_Link_Unlock();
     printf("TX %s\n", enabled ? "on" : "off");
     if (set || status) print_axes(axes);

@@ -1,13 +1,14 @@
 #include "../inc/uart_protocol_task.h"
 #include "../inc/heartbeat_monitor_task.h"
 #include "../../hardware/inc/lora_uart.h"
-#include "../../userlib/inc/controller_comm.h"
 #include "../../userlib/inc/lora_link_common.h"
 #include "../../userlib/inc/uart_protocol.h"
+#include <stdatomic.h>
 #include <esp_log.h>
 
 static portMUX_TYPE stats_lock = portMUX_INITIALIZER_UNLOCKED;
 static UartProtocolTaskStats stats;
+static atomic_bool tx_enabled = true;
 
 void Uart_Protocol_Get_Stats(UartProtocolTaskStats *out)
 {
@@ -28,18 +29,13 @@ void Uart_Protocol_Thread_Entry(void *param)
 {
     (void)param;
     uint8_t seq = 0, ordinary = 0;
-    int last_enabled = -1;
+
     for (;;)
     {
         // The same mutex covers rc updates, frame construction and half-duplex I/O.
         if (Lora_Link_Lock(5) == LORA_LINK_OK)
         {
-            int enabled = get_controller_data()->on_off[4] == 10000.0f;
-            if (enabled != last_enabled) {
-                ESP_LOGI("uart_tx", "LED_TX -> %s", enabled ? "GREEN" : "RED");
-                last_enabled = enabled;
-            }
-            if (enabled && !Lora_Link_HasPendingSeq()) {
+            if (Uart_Protocol_Is_TxEnabled() && !Lora_Link_HasPendingSeq()) {
                 UartProtocolFrame frame;
                 const bool reply = ordinary == 9U;
                 if (Uart_Protocol_Build_Frame(&frame, seq, reply) != 0) {

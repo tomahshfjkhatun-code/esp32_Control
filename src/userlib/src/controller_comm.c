@@ -26,7 +26,7 @@ ControllerData controller_data;
  * @note   用于读取当前控制器状态数据，保证数据不会被修改
  */
 const ControllerData *get_controller_data(void)
-{
+{0000
     return &controller_data;
 }
 
@@ -57,12 +57,6 @@ void controller_data_init(void)
         controller_data.rocker[i].y_axis = 0.0f;
         controller_data.rocker[i].z_axis = 0.0f;
     }
-
-    /* 初始化开关状态为0（默认位置） */
-    for (uint8_t i = 0; i < SWITCHE_NUM; i++) {
-        controller_data.on_off[i] = 0.0f;
-    }
-
     /* 初始化电池信息 */
     controller_data.battery.battery_soc = 0;    /* 电量0% */
     controller_data.battery.battery_volt = 0.0f; /* 电压0V */
